@@ -1,0 +1,12 @@
+{
+  "label": "bridge-bug-05",
+  "port": 8925,
+  "login_url": "http://127.0.0.1:8925/login",
+  "http_status": 200,
+  "checks": [
+    "含登录相关文案",
+    "含密码表单线索"
+  ],
+  "passed": true,
+  "checked_at": "2026-11-29T04:44:11+08:00"
+}
