@@ -77,6 +77,34 @@ CREATE TABLE IF NOT EXISTS 铸入账 (
   状态 TEXT NOT NULL,
   铸入于 TEXT NOT NULL,
   备注 TEXT NOT NULL DEFAULT '',
+  轨 TEXT NOT NULL DEFAULT '正式',
+  FOREIGN KEY (锁定编号) REFERENCES 锁定收据(编号)
+);
+
+-- 符号列：每次铸入申报（含被拒收的负号申报）的带符号凭证，正式/影子分册。
+CREATE TABLE IF NOT EXISTS 铸入符号列 (
+  编号 TEXT PRIMARY KEY,
+  锁定编号 TEXT NOT NULL,
+  轨 TEXT NOT NULL DEFAULT '正式',
+  申报金额 REAL NOT NULL,
+  符号 TEXT NOT NULL,
+  抹平 INTEGER NOT NULL DEFAULT 0,
+  状态 TEXT NOT NULL,
+  备注 TEXT NOT NULL DEFAULT '',
+  记于 TEXT NOT NULL,
+  FOREIGN KEY (锁定编号) REFERENCES 锁定收据(编号)
+);
+
+-- 只读归档：绝对值抹差影与两轨带符号凭证的落档，不参与正式合计、不可回刷。
+CREATE TABLE IF NOT EXISTS 铸入归档 (
+  编号 TEXT PRIMARY KEY,
+  锁定编号 TEXT NOT NULL,
+  轨 TEXT NOT NULL,
+  申报金额 REAL NOT NULL,
+  抹平金额 REAL NOT NULL,
+  符号 TEXT NOT NULL,
+  来源 TEXT NOT NULL,
+  归档于 TEXT NOT NULL,
   FOREIGN KEY (锁定编号) REFERENCES 锁定收据(编号)
 );
 
@@ -127,6 +155,10 @@ def 建表(conn: sqlite3.Connection | None = None) -> None:
         conn = 连接()
     assert conn is not None
     conn.executescript(SCHEMA)
+    # 旧库补列：铸入账.轨（正式/影子分册），默认正式。
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(铸入账)").fetchall()}
+    if "轨" not in cols:
+        conn.execute("ALTER TABLE 铸入账 ADD COLUMN 轨 TEXT NOT NULL DEFAULT '正式'")
     conn.commit()
     if own:
         conn.close()

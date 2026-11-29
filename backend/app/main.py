@@ -209,6 +209,16 @@ def api_mint_add(request: web.Request, body: dict):
 
 
 @_safe
+def api_mint_signs(request: web.Request):
+    return 铸入服.符号列()
+
+
+@_safe
+def api_mint_archive(request: web.Request):
+    return 铸入服.归档()
+
+
+@_safe
 def api_mint_void(request: web.Request, body: dict):
     return 铸入服.作废(str(body.get("编号", "")), str(body.get("原因", "")))
 
@@ -298,6 +308,8 @@ def 创建应用() -> web.Application:
     app.router.add_post("/api/proofs/verify", api_proof_verify)
     app.router.add_get("/api/mints", api_mints)
     app.router.add_post("/api/mints", api_mint_add)
+    app.router.add_get("/api/mints/符号列", api_mint_signs)
+    app.router.add_get("/api/mints/归档", api_mint_archive)
     app.router.add_post("/api/mints/void", api_mint_void)
     app.router.add_get("/api/refunds", api_refunds)
     app.router.add_post("/api/refunds/manual", api_refund_manual)

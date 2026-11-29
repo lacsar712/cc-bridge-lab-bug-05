@@ -35,7 +35,13 @@ async function main() {
     </div>`;
   document.getElementById("preview").onclick = async () => {
     const r = await api("/api/reconcile/preview?走廊编号=" + encodeURIComponent(走廊.value));
-    prev.textContent = JSON.stringify(r, null, 2);
+    const 列 = (r.符号列 || []).map((x) => `
+      <tr><td>${esc(x.编号)}</td><td>${esc(x.锁定编号)}</td><td>${esc(x.轨)}</td>
+      <td>${esc(x.符号)}</td><td class="mono">${esc(x.申报金额)}</td>
+      <td>${x.抹平 ? "抹平" : ""}</td></tr>`).join("");
+    prev.innerHTML = `锁定 ${esc(r.锁定合计)} · 铸入 ${esc(r.铸入合计)} · 回退 ${esc(r.回退合计)} · `
+      + `差额 ${esc(r.差额)} · 结论 ${esc(r.结论)} · 差额灯 ${esc(r.差额灯 || "")}`
+      + (列 ? `<table><thead><tr><th>编号</th><th>锁定</th><th>轨</th><th>符号</th><th>申报金额</th><th>抹平</th></tr></thead><tbody>${列}</tbody></table>` : "");
   };
   document.getElementById("run").onclick = async () => {
     try {
